@@ -4,11 +4,16 @@ public class ScreenDrawer {
     private static final String CSI = "\033[";
     private final Consumer<String> print;
     public static enum Color{
-        RED,
-        GREEN;
-        public
-        private Color(int bgCode, int fgCode){
-
+        RED(31),
+        GREEN(92),
+        YELLOW(33),
+        BLUE(34),
+        CYAN(36),
+        GRAY(90),
+        WHITE(97);
+        public final String code;
+        private Color(int codeNumber){
+            code = CSI+codeNumber+"m";
         }
     }
     public ScreenDrawer(Consumer<String> print){
@@ -17,8 +22,14 @@ public class ScreenDrawer {
     public void goToPosition(int x, int y){
         print.accept(CSI+x+";"+y+"H");
     }
-    public void sout(String s){
-        print.accept(s);
+    public void clearLine(){
+        print.accept("\r");
+    }
+    public void print(String s){
+        print(s,Color.WHITE);
+    }
+    public void print(String s, Color color){
+        print.accept(color.code+s);
     }
     public void savePosition(){
         print.accept(CSI+"s");

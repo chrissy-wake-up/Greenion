@@ -12,10 +12,11 @@ public class Main {
         Console console = new Console(path);
         String[] classes = console.run("ls -R|grep \"\\.java\"").split("\\.java(\\n)?");
         ClassLinks classLinks = generateClassLinks(console,classes);
+        classLinks.finishSetup();
         ScreenDrawer draw = new ScreenDrawer((s)->{
             System.out.print(s);
         });
-        Game game = new Game(draw,classLinks);
+        Game game = new Game(draw,classLinks,new Scanner(System.in));
         game.start();
     }
 
