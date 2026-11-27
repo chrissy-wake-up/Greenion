@@ -6,22 +6,25 @@ public class Game {
     private final Scanner scanner;
     private final ScreenDrawer draw;
     private final ClassLinks links;
+    private int playerPosition = 0;
     public Game(ScreenDrawer draw, ClassLinks links, Scanner scanner){
         this.draw=draw;
         this.links=links;
         this.scanner=scanner;
     }
     public void start(){
-        prompt().write(draw);
+        draw.goToSaved();
+        prompt();
     }
     public Level prompt(){
         String clas = links.getRandomClass();
-        draw.savePosition();
+        draw.goToPosition(1,1);
         draw.print("name a class used in "+clas+":");
         String gotClass = scanner.nextLine();
         while (!links.doesClassUseClass(clas,gotClass)){
             draw.print(gotClass+" is not used in "+clas);
-            draw.goToSaved();
+            draw.goToPosition(1,1);
+            draw.clearLine();
             draw.print("name a class used in "+clas+":");
             gotClass= scanner.nextLine();
         }
@@ -56,6 +59,9 @@ public class Game {
         }
         public static Level getLevel(int value){
             return valueToLevel.get(value);
+        }
+        public int getScore(){
+            return value*10;
         }
     }
 

@@ -25,6 +25,17 @@ public class ScreenDrawer {
     public void clearLine(){
         print.accept("\r");
     }
+    public void move(int x, int y){
+        String xMovement = "";
+        if (x!=0){
+            xMovement=CSI+Math.abs(x)+(x>0?"C":"D");
+        }
+        String yMovement = "";
+        if (y!=0){
+            yMovement=CSI+Math.abs(y)+(y>0?"B":"A");
+        }
+        print.accept(xMovement+yMovement);
+    }
     public void print(String s){
         print(s,Color.WHITE);
     }
