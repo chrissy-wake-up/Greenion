@@ -8,7 +8,8 @@ public class ClassLinks {
         totalAmounts = new HashMap<>();
     }
     public void addClassUseWithinClass(String classUsing, String classUsed){
-        totalAmounts.computeIfPresent(classUsed,(s,i)->(i+1));
+        totalAmounts.computeIfAbsent(classUsed,(s)->(0));
+        totalAmounts.compute(classUsed,(s,i)->(i+1));
         classToContainees.computeIfAbsent(classUsing,(s)->(new HashSet<>()));
         classToContainees.compute(
                 classUsing,(s,m)->{
