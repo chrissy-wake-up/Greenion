@@ -1,21 +1,31 @@
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class ClassLinks {
-    private final Map<String, Map<String, Integer>> classToAmounts;
+    private final Map<String, Set<String>> classToContainees;
     private final Map<String, Integer> totalAmounts;
     public ClassLinks(){
-        classToAmounts = new HashMap<>();
+        classToContainees = new HashMap<>();
         totalAmounts = new HashMap<>();
     }
     public void addClassUseWithinClass(String classUsing, String classUsed){
         totalAmounts.computeIfPresent(classUsed,(s,i)->(i+1));
-        classToAmounts.computeIfAbsent(classUsing,(s)->(new HashMap<>()));
-        classToAmounts.compute(
+        classToContainees.computeIfAbsent(classUsing,(s)->(new HashSet<>()));
+        classToContainees.compute(
                 classUsing,(s,m)->{
-                    m.computeIfAbsent(classUsed)
+                    m.add(classUsed);
+                    return m;
                 }
-        )
+        );
     }
+    public int getTotalUse(String classUsed){
+        return totalAmounts.getOrDefault(classUsed,0);
+    }
+    public boolean doesClassUseClass(String usingClass, String usedClass){
+        return classToContainees.get(usingClass).contains(usedClass);
+    }
+    @Override
+    public String toString(){
+        return "ClassLinks(classToContainees:"+classToContainees+",totalAmounts"+totalAmounts+")";
+    }
+
 }
