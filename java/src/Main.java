@@ -7,15 +7,16 @@ import java.util.regex.Pattern;
 public class Main {
     private static Scanner scanner = new Scanner(System.in);
     public static void main(String[] args) throws IOException {
-        //System.out.println("enter project path:");
-        //String path = scanner.nextLine();
-        //Console console = new Console(path);
-        //String[] classes = console.run("ls -R|grep \"\\.java\"").split("\\.java(\\n)?");
-        //ClassLinks classLinks = generateClassLinks(console,classes);
+        System.out.println("enter project path:");
+        String path = scanner.nextLine();
+        Console console = new Console(path);
+        String[] classes = console.run("ls -R|grep \"\\.java\"").split("\\.java(\\n)?");
+        ClassLinks classLinks = generateClassLinks(console,classes);
         ScreenDrawer draw = new ScreenDrawer((s)->{
             System.out.print(s);
         });
-        mainGameLoop(null,draw);
+        Game game = new Game(draw,classLinks);
+        game.start();
     }
 
     public static void executeRegexAndProcess(Pattern pattern, String string, Consumer<String> process){
@@ -54,9 +55,5 @@ public class Main {
         for (int i=0; i<splitten.length; i+=2){
             executeRegexAndProcess(pattern,splitten[i],(s)->{classLinks.addClassUseWithinClass(classUsing,s);});
         }
-    }
-
-    public static void mainGameLoop(ClassLinks classLinks, ScreenDrawer draw){
-
     }
 }
