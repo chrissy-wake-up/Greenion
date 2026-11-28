@@ -1,10 +1,12 @@
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class ClassLinks {
-    public final Map<String, Set<String>> classToContainees;
+    private final Map<String, Set<String>> classToContainees;
     private final Map<String, Integer> totalAmounts;
     private final Map<String, Integer> minUsesOfClassUsed;
     private final Map<String, Integer> maxUsesOfClassUsed;
+    private int amountOfUsedClasses = 0;
     public ClassLinks(){
         classToContainees = new HashMap<>();
         totalAmounts = new HashMap<>();
@@ -20,6 +22,9 @@ public class ClassLinks {
         classToContainees.computeIfAbsent(classUsing,(s)->(new HashSet<>()));
         classToContainees.compute(
                 classUsing,(s,m)->{
+                    if (!m.contains(classUsed)){
+                        amountOfUsedClasses++;
+                    }
                     m.add(classUsed);
                     return m;
                 }
@@ -33,7 +38,7 @@ public class ClassLinks {
     }
     @Override
     public String toString() {
-        return "ClassLinks[classToContainees=" + classToContainees + ", totalAmounts=" + totalAmounts +", minUsesOfClasses="+minUsesOfClassUsed+"]";
+        return "ClassLinks[classToContainees=" + classToContainees + ", totalAmounts=" + totalAmounts +", minUsesOfClasses="+minUsesOfClassUsed+", maxUsesOfClasses="+maxUsesOfClassUsed+"]";
     }
 
     public void finishSetup(){
@@ -62,12 +67,12 @@ public class ClassLinks {
     public int getMinTotalUsesOfUsedClass(String classUsing){return minUsesOfClassUsed.get(classUsing);}
     public int getMaxTotalUsesOfUsedClass(String classUsing){return maxUsesOfClassUsed.get(classUsing);}
     public String getRandomClass(){
-        int i=(int)(Math.random()*minUsesOfClassUsed.keySet().size());
-        for (String k:minUsesOfClassUsed.keySet()){
-            if (i==0){
+        int i= ThreadLocalRandom.current().nextInt(amountOfUsedClasses);
+        for (String k:classToContainees.keySet()){
+            if (i<classToContainees.get(k).size()){
                 return k;
             }
-            i--;
+            i-=classToContainees.get(k).size();
         }
         return null;
     }

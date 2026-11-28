@@ -1,6 +1,7 @@
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
+import static java.lang.Math.log;
 
 public class Game {
     private final Scanner scanner;
@@ -27,6 +28,7 @@ public class Game {
         descend(advance.getScore(), advance.getSpeed());
         draw.savePosition();
         draw.goToPosition(1,1);
+        draw.eraseLine();
         advance.write(draw);
         draw.print("\n (press enter to continue)");
         scanner.nextLine();
@@ -69,12 +71,6 @@ public class Game {
         String clas = links.getRandomClass();
         draw.goToPosition(1,1);
         draw.eraseLine();
-        links.classToContainees.get(clas).forEach(
-                (s)->{
-                    draw.print(s+"-"+links.getTotalUse(s)+",");
-                    draw.print("min="+links.getMinTotalUsesOfUsedClass(clas)+",max="+links.getMaxTotalUsesOfUsedClass(clas));
-                }
-        );
         draw.print("name a class used in "+clas+":");
         String gotClass = scanner.nextLine();
         while (!links.doesClassUseClass(clas,gotClass)){
@@ -85,11 +81,15 @@ public class Game {
             draw.print("name a class used in "+clas+":");
             gotClass= scanner.nextLine();
         }
-        int levelValue = (int)(
-                5*(1-((links.getTotalUse(gotClass)-links.getMinTotalUsesOfUsedClass(clas))/(links.getMaxTotalUsesOfUsedClass(clas)-links.getMinTotalUsesOfUsedClass(clas))))
-        ) +1;
+        int levelValue = calculateLevelValue(links.getTotalUse(gotClass),links.getMinTotalUsesOfUsedClass(clas),links.getMaxTotalUsesOfUsedClass(clas));
         return Level.getLevel(levelValue);
     }
+
+    public int calculateLevelValue(double totalUseOfUsedClass, double minTotalUseInClassUsing, double maxTotalUseInClassUsing){
+        return
+                (int)(5*(1-(log(totalUseOfUsedClass)-log(minTotalUseInClassUsing))/(log(maxTotalUseInClassUsing)-log(minTotalUseInClassUsing))))+1;
+    }
+
     public enum Level{
         NOTHING("nothing", ScreenDrawer.Color.GRAY,0),
         EH("eh", ScreenDrawer.Color.GRAY,1),
