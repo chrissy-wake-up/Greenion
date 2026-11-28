@@ -63,12 +63,18 @@ public class Game {
         drawLine(line);
         draw.goToStartLine();
         draw.move(playerPos,0);
-        draw.print("@", ScreenDrawer.Color.GREEN);
+        draw.print("\u203e@", ScreenDrawer.Color.GREEN);
     }
     public Level prompt(){
         String clas = links.getRandomClass();
         draw.goToPosition(1,1);
         draw.eraseLine();
+        links.classToContainees.get(clas).forEach(
+                (s)->{
+                    draw.print(s+"-"+links.getTotalUse(s)+",");
+                    draw.print("min="+links.getMinTotalUsesOfUsedClass(clas)+",max="+links.getMaxTotalUsesOfUsedClass(clas));
+                }
+        );
         draw.print("name a class used in "+clas+":");
         String gotClass = scanner.nextLine();
         while (!links.doesClassUseClass(clas,gotClass)){
@@ -80,8 +86,8 @@ public class Game {
             gotClass= scanner.nextLine();
         }
         int levelValue = (int)(
-                6*(1-(links.getTotalUse(clas)-links.getMinTotalUsesOfUsedClass(clas))/(links.getMaxTotalUsesOfUsedClass(clas)-links.getMinTotalUsesOfUsedClass(clas)))
-        ) ;
+                5*(1-((links.getTotalUse(gotClass)-links.getMinTotalUsesOfUsedClass(clas))/(links.getMaxTotalUsesOfUsedClass(clas)-links.getMinTotalUsesOfUsedClass(clas))))
+        ) +1;
         return Level.getLevel(levelValue);
     }
     public enum Level{

@@ -1,7 +1,7 @@
 import java.util.*;
 
 public class ClassLinks {
-    private final Map<String, Set<String>> classToContainees;
+    public final Map<String, Set<String>> classToContainees;
     private final Map<String, Integer> totalAmounts;
     private final Map<String, Integer> minUsesOfClassUsed;
     private final Map<String, Integer> maxUsesOfClassUsed;
