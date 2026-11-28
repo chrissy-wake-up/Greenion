@@ -4,10 +4,12 @@ public class ClassLinks {
     private final Map<String, Set<String>> classToContainees;
     private final Map<String, Integer> totalAmounts;
     private final Map<String, Integer> minUsesOfClassUsed;
+    private final Map<String, Integer> maxUsesOfClassUsed;
     public ClassLinks(){
         classToContainees = new HashMap<>();
         totalAmounts = new HashMap<>();
         minUsesOfClassUsed = new HashMap<>();
+        maxUsesOfClassUsed = new HashMap<>();
     }
     public void addClassUseWithinClass(String classUsing, String classUsed){
         if (classUsing.equals(classUsed)){
@@ -38,26 +40,27 @@ public class ClassLinks {
         List<String> toRemove = new ArrayList<>();
         classToContainees.forEach(
                 (classUsing,s)->{
-                    if (s.isEmpty()){
+                    if (s.size()<2){
                         toRemove.add(classUsing);
                         return;
                     }
+                    int maxUses = Integer.MIN_VALUE;
                     int minUses = Integer.MAX_VALUE;
                     for (String usedClass:s){
                         minUses=Math.min(minUses,totalAmounts.get(usedClass));
+                        maxUses=Math.max(maxUses,totalAmounts.get(usedClass));
                     }
                     minUsesOfClassUsed.put(classUsing,minUses);
+                    maxUsesOfClassUsed.put(classUsing,maxUses);
                 }
         );
         toRemove.forEach(
                 classToContainees::remove
         );
-        System.out.println(this);
     }
 
-    public int getMinTotalUsesOfUsedClass(String classUsing){
-        return minUsesOfClassUsed.get(classUsing);
-    }
+    public int getMinTotalUsesOfUsedClass(String classUsing){return minUsesOfClassUsed.get(classUsing);}
+    public int getMaxTotalUsesOfUsedClass(String classUsing){return maxUsesOfClassUsed.get(classUsing);}
     public String getRandomClass(){
         int i=(int)(Math.random()*minUsesOfClassUsed.keySet().size());
         for (String k:minUsesOfClassUsed.keySet()){

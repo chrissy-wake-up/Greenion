@@ -20,10 +20,16 @@ public class ScreenDrawer {
         this.print=print;
     }
     public void goToPosition(int x, int y){
-        print.accept(CSI+x+";"+y+"H");
+        print.accept(CSI+y+";"+x+"H");
     }
-    public void clearLine(){
+    public void goToStartLine(){
         print.accept("\r");
+    }
+    public void eraseLine(){
+        print.accept(CSI+"2K");
+    }
+    public void eraseScreen(){
+        print.accept(CSI+"2J");
     }
     public void move(int x, int y){
         String xMovement = "";
@@ -41,6 +47,10 @@ public class ScreenDrawer {
     }
     public void print(String s, Color color){
         print.accept(color.code+s);
+    }
+    public void print(String x, Color color, boolean isBold){
+        String pre=isBold?CSI+"1m":"",suf=isBold?CSI+"22m":"";
+        print(pre+x+suf,color);
     }
     public void savePosition(){
         print.accept(CSI+"s");
