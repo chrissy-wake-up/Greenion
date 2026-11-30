@@ -4,7 +4,7 @@ import java.util.Scanner;
 import static java.lang.Math.log;
 
 public class Game {
-    private final Scanner scanner;
+    private Scanner scanner;
     private final ScreenDrawer draw;
     private final ClassLinks links;
     private int playerPosition = 10;
@@ -22,6 +22,21 @@ public class Game {
             gameRound();
         }
     }
+    public void countDown(int seconds, Runnable whenFinished){
+        int length = (int) Math.ceil(Math.log10(seconds));
+        for (int i=seconds; i>0&&!Thread.currentThread().isInterrupted(); i--){
+            draw.move(0,1);
+            draw.eraseLine();
+            draw.print(String.format("%0"+length+"d",i));
+            draw.move(-length,-1);
+            try{Thread.sleep(1000);}catch (Throwable _){
+                return;
+            }
+        }
+        draw.eraseLine();
+        draw.print("time is up [press enter]", ScreenDrawer.Color.WHITE,true);
+        whenFinished.run();
+    }
     public void gameRound(){
         Level advance = prompt();
         draw.goToSaved();
@@ -30,7 +45,9 @@ public class Game {
         draw.goToPosition(1,1);
         draw.eraseLine();
         advance.write(draw);
-        draw.print("\n (press enter to continue)");
+        draw.print("\n");
+        draw.eraseLine();
+        draw.print("(press enter to continue)");
         scanner.nextLine();
         draw.move(0,-1);
         draw.eraseLine();
@@ -65,15 +82,19 @@ public class Game {
         drawLine(line);
         draw.goToStartLine();
         draw.move(playerPos,0);
-        draw.print("\u203e@", ScreenDrawer.Color.GREEN);
+        draw.print("@", ScreenDrawer.Color.GREEN);
     }
+    private boolean shouldAccept;
     public Level prompt(){
         String clas = links.getRandomClass();
         draw.goToPosition(1,1);
         draw.eraseLine();
         draw.print("name a class used in "+clas+":");
+        shouldAccept=true;
+        Thread countdown = new Thread(()->countDown(30,()->{shouldAccept=false;}));
+        countdown.start();
         String gotClass = scanner.nextLine();
-        while (!links.doesClassUseClass(clas,gotClass)){
+        while (shouldAccept&&!links.doesClassUseClass(clas,gotClass)){
             draw.print(gotClass+" is not used in "+clas);
             draw.goToPosition(1,1);
             draw.eraseLine();
@@ -81,8 +102,9 @@ public class Game {
             draw.print("name a class used in "+clas+":");
             gotClass= scanner.nextLine();
         }
+        countdown.interrupt();
         int levelValue = calculateLevelValue(links.getTotalUse(gotClass),links.getMinTotalUsesOfUsedClass(clas),links.getMaxTotalUsesOfUsedClass(clas));
-        return Level.getLevel(levelValue);
+        return shouldAccept?Level.getLevel(levelValue):Level.NOTHING;
     }
 
     public int calculateLevelValue(double totalUseOfUsedClass, double minTotalUseInClassUsing, double maxTotalUseInClassUsing){
